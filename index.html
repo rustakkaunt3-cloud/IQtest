@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ультра-когнітивний Аналіз 9000</title>
+    
+    <style>
+        :root {
+            --color-bg: #121212;
+            --color-bg-light: #1e1e1e;
+            --color-card: #2a2a2a;
+            --color-card-border: #444;
+            --color-primary: #00bcd4;
+            --color-primary-dark: #0097a7;
+            --color-primary-accent: #84ffff;
+            --color-text: #e0e0e0;
+            --color-text-secondary: #b0b0b0;
+            --color-success: #4caf50;
+            --color-error: #f44336;
+            
+            --font-main: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            
+            --border-radius-global: 12px;
+            --shadow-global: 0 10px 30px rgba(0, 0, 0, 0.5);
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+            
+            background-image: linear-gradient(135deg, var(--color-bg) 0%, #1a232c 100%);
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 700px;
+            background-color: var(--color-card);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--border-radius-global);
+            box-shadow: var(--shadow-global);
+            padding: 2rem 2.5rem;
+            overflow: hidden;
+            
+            backdrop-filter: blur(10px);
+            background-color: rgba(42, 42, 42, 0.85);
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--color-primary-accent);
+            text-align: center;
+            margin-bottom: 0.75rem;
+            text-shadow: 0 0 10px var(--color-primary-dark);
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--color-text);
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        h3 {
+             font-size: 1.25rem;
+             font-weight: 600;
+             color: var(--color-text);
+             margin-top: 1.5rem;
+             margin-bottom: 0.75rem;
+             text-align: left;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .setting-group {
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #121212;
+            background-color: var(--color-primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            
+            transition: 
+                background-color var(--transition-speed) ease,
+                transform var(--transition-speed) ease,
+                box-shadow var(--transition-speed) ease;
+        }
+
+        .btn:hover {
+            background-color: var(--color-primary-accent);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 188, 212, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        #reset-btn {
+            background-color: transparent;
+            color: var(--color-primary);
+            border: 2px solid var(--color-primary);
+            margin-top: 1rem;
+        }
+
+        #reset-btn:hover {
+            background-color: var(--color-primary);
+            color: #121212;
+            box-shadow: 0 8px 20px rgba(0, 188, 212, 0.3);
+        }
+        
+        #end-test-btn {
+            background-color: var(--color-error);
+            color: var(--color-text);
+            border: 2px solid var(--color-error);
+            margin-top: 1.5rem;
+            text-transform: none;
+        }
+        
+        #end-test-btn:hover {
+            background-color: #d32f2f;
+            box-shadow: 0 8px 20px rgba(244, 67, 54, 0.3);
+            transform: translateY(-3px);
+        }
+
+        #progress-container {
+            width: 100%;
+            height: 8px;
+            background-color: var(--color-bg-light);
+            border-radius: 4px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: var(--color-primary);
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+        
+        #question-title {
+            font-size: 1.5rem;
+            color: var(--color-text);
+            margin-bottom: 2rem;
+            text-align: left;
+            line-height: 1.5;
+        }
+
+        #answers-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .answer-item {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--color-text);
+            background-color: var(--color-bg-light);
+            border: 2px solid var(--color-card-border);
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            
+            transition: 
+                background-color var(--transition-speed) ease,
+                border-color var(--transition-speed) ease,
+                transform var(--transition-speed) ease;
+        }
+
+        .answer-item:hover {
+            background-color: #333;
+            border-color: var(--color-primary);
+            transform: translateX(5px);
+        }
+
+        #iq-result {
+            font-size: 6rem;
+            font-weight: 900;
+            color: var(--color-primary-accent);
+            text-align: center;
+            margin: 1.5rem 0;
+            
+            animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            
+            line-height: 1;
+            word-break: break-all;
+        }
+
+        #result-text {
+            font-size: 1.25rem;
+            color: var(--color-text);
+            line-height: 1.7;
+            margin-bottom: 2.5rem;
+            min-height: 50px;
+            text-align: center;
+        }
+        
+        .level-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+        
+        .level-btn {
+            padding: 0.8rem;
+            background-color: var(--color-bg-light);
+            border: 2px solid var(--color-card-border);
+            color: var(--color-text);
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600;
+            transition: all var(--transition-speed) ease;
+            user-select: none;
+        }
+        
+        .level-btn.selected {
+            background-color: var(--color-primary-dark);
+            border-color: var(--color-primary-accent);
+            box-shadow: 0 0 10px rgba(0, 188, 212, 0.5);
+            color: #121212;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+        
+        .level-btn:hover:not(.selected) {
+            border-color: var(--color-primary);
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid var(--color-card-border);
+            background-color: var(--color-bg-light);
+            color: var(--color-text);
+            border-radius: 8px;
+            font-size: 1rem;
+            appearance: none;
+            -moz-appearance: textfield;
+            text-align: center;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        footer {
+            margin-top: 1.5rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--color-text-secondary);
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 0.5rem; 
+            }
+
+            .main-container {
+                padding: 1.5rem 1rem;
+                border: none;
+                box-shadow: none;
+                min-height: 100vh;
+                border-radius: 0;
+            }
+
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            h2 {
+                font-size: 1.4rem;
+                margin-bottom: 1rem;
+            }
+            
+            p {
+                font-size: 1rem;
+                margin-bottom: 1.5rem;
+            }
+
+            #iq-result {
+                font-size: 4.5rem;
+                margin: 1rem 0;
+            }
+
+            #result-text {
+                font-size: 1.1rem;
+            }
+            
+            .btn {
+                 padding: 0.9rem 1rem;
+            }
+            
+            .answer-item {
+                padding: 0.8rem;
+            }
+            
+            .level-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+    </style>
+    
+</head>
+<body>
+
+    <main class="main-container">
+        
+        <section id="start-screen" class="screen active">
+            <h1>Ультра-когнітивний Аналіз 9000</h1>
+            <p>Ласкаво просимо. Ця система розроблена для точної оцінки ваших синаптичних зв'язків та визначення вашого когнітивного потенціалу. Почніть калібрування.</p>
+            <button id="start-btn" class="btn">Почати калібрування</button>
+        </section>
+
+        <section id="level-screen" class="screen">
+            <h2>Оберіть Параметри Аналізу</h2>
+            
+            <div class="setting-group">
+                <h3>Кількість питань (10 – 30)</h3>
+                <input type="number" id="question-count-input" value="15" min="10" max="30">
+            </div>
+
+            <div class="setting-group">
+                <h3>Рівень складності (Впливає на результат)</h3>
+                <div class="level-buttons" id="level-buttons">
+                    <button class="level-btn selected" data-level="1">Рівень 1 (Курча)</button>
+                    <button class="level-btn" data-level="2">Рівень 2 (Дослідник)</button>
+                    <button class="level-btn" data-level="3">Рівень 3 (Магістр)</button>
+                    <button class="level-btn" data-level="4">Рівень 4 (Дзен-Майстер)</button>
+                </div>
+            </div>
+            
+            <button id="start-quiz-from-level-btn" class="btn">Почати Аналіз</button>
+        </section>
+
+        <section id="quiz-screen" class="screen">
+            <div id="progress-container">
+                <div id="progress-bar"></div>
+            </div>
+            
+            <h2 id="question-title">...Завантаження питання...</h2>
+            
+            <ul id="answers-list">
+            </ul>
+            
+            <button id="end-test-btn" class="btn">Завершити достроково</button>
+        </section>
+
+        <section id="result-screen" class="screen">
+            <h2>Аналіз завершено. Результат:</h2>
+            
+            <div id="iq-result">...</div>
+            
+            <p id="result-text">...</p>
+            
+            <button id="reset-btn" class="btn">Пройти повторний аналіз</button>
+        </section>
+        
+        <footer>
+            © Корпорація "Нано-Думка". Всі права (мабуть) захищені.
+        </footer>
+        
+    </main>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const QUESTIONS_MASTER = [
+                { q: "Якщо 7 разів відміряти, то скільки разів можна з'їсти?", a: ["Один раз, але з апетитом", "Жодного, треба спочатку відрізати", "Залежить від того, що міряєш", "Я на дієті"] },
+                { q: "Чому, коли кидаєш бутерброд, він завжди падає маслом донизу?", a: ["Закон підлості", "Масло важче", "Це змова котів", "У мене він падає ковбасою"] },
+                { q: "Що потрібно зробити, якщо ви побачили зеленого чоловічка?", a: ["Перестати пити", "Перейти дорогу в іншому місці", "Запитати, де він купив такий костюм", "Це ж світлофор!"] },
+                { q: "Якою рукою найкраще розмішувати чай?", a: ["Правою", "Лівою", "Тією, в якій ложка", "Я п'ю каву"] },
+                { q: "Два стільці: на одному 'піки точені', на іншому '...'. На який сам сядеш?", a: ["Сяду на підлогу", "Скористаюся 'Дзвінком другу'", "Це виклик? Я обираю 'піки'", "Я постою"] },
+                { q: "Якщо 'А' і 'Б' сиділи на трубі, хто впав?", a: ["Пропала 'І'", "Той, хто був важчий", "Ніхто, вони приклеїлися", "А"] },
+                { q: "Що важче: кілограм пуху чи кілограм біткоїнів?", a: ["Кілограм пуху, бо він ще й об'ємний", "Кілограм біткоїнів, бо їх не існує у фізичному світі", "Вони важать однаково", "Залежить від курсу"] },
+                { q: "Куди зникає дитинство?", a: ["У сусідній двір", "В нікуди", "Воно не зникає, воно в іпотеці", "Я не пам'ятаю, я був малий"] },
+                { q: "Чи можна їсти пельмені сирими?", a: ["Тільки якщо ти дуже голодний студент", "Можна, але тільки один раз", "Це називається 'пельменне карпаччо'", "Ні, мама не дозволяє"] },
+                { q: "Якщо машина часу зламається в минулому, як ти повернешся?", a: ["Почекаю, поки її винайдуть", "Пішки", "Відправлю гінця", "Почну нову цивілізацію"] },
+                { q: "Що буде, якщо схрестити їжака та удава?", a: ["Дуже довгий колючий дріт", "Удав, який сам себе боїться", "Їжак, який не поміщається в нірку", "Я проти ГМО"] },
+                { q: "Чому курка перейшла дорогу?", a: ["Щоб довести, що вона не курча", "У неї там справи", "Вона йшла на кастинг 'KFC'", "Її переслідував півень"] },
+                { q: "Висить груша, не можна з'їсти. Що це?", a: ["Лампочка Ілліча", "Чужа груша", "Боксерська груша", "Дуже погана груша"] },
+                { q: "Взимку і влітку одним кольором. Хто це?", a: ["Ялинка", "Паспорт", "Долар", "Моє обличчя зранку"] },
+                { q: "Що можна приготувати, але не можна з'їсти?", a: ["Уроки", "Домашнє завдання", "Ядерний реактор", "Все перераховане вище"] },
+                { q: "Що в жінки на тілі, у єврея на умі...", a: ["...починається на 'із'", "Не знаю, але це провокація", "Ізюм?", "Пропускаю питання"] },
+                { q: "Скільки потрібно програмістів, щоб вкрутити лампочку?", a: ["Жодного. Це апаратна проблема", "Один, але він спочатку створить фреймворк", "Двоє: один тримає, інший гуглить", "Лампочка? У нас темна тема"] },
+                { q: "Якщо ти експерт з 'виживання', що ти зробиш у палаючому будинку?", a: ["Почну стрімити", "Знайду кота", "Спочатку збережу гру", "Вийду"] },
+                { q: "Найкращий спосіб почати ранок?", a: ["З кави", "З новин", "Не починати його", "Прокинутися до обіду"] },
+                { q: "Що робити, якщо твій кіт дивиться на тебе і явно щось замишляє?", a: ["Дати йому їжі", "Зробити вигляд, що я не помітив", "Почати замишляти у відповідь", "Перевірити капці"] },
+                { q: "Який найкоротший шлях до успіху?", a: ["Спадщина", "Через вікно", "Не той, який я обрав", "Успіх? В цій економіці?",] },
+                { q: "Навіщо люди купують дриль?", a: ["Щоб зробити одну дірку", "Їм подобається звук", "Щоб він лежав у шафі", "Це символ мужності"] },
+                { q: "Що таке 'дедлайн'?", a: ["Точка, після якої вже пізно", "Час, коли починається справжня робота", "Міфічна істота", "Я працюю без дедлайнів (я безробітний)"] },
+                { q: "Як полагодити інтернет?", a: ["Перезавантажити роутер", "Подмухати в кабель", "Зателефонувати провайдеру і вислухати музику", "Просто почекати"] },
+                { q: "Якби у тебе був мільйон доларів, що б ти зробив?", a: ["Купив би 'Мівіну' зі смаком яловичини", "Здивувався", "Погасив би іпотеку", "Нічого. Я б просто лежав"] },
+                { q: "Найбільш марна суперздібність?", a: ["Читати свої думки", "Літати, але тільки на 1 см від землі", "Робити молоко кислим силою думки", "Моя поточна робота"] },
+                { q: "Що означає 'синій'?", a: ["Колір", "Смуток", "Аватар", "Правильна відповідь у цьому тесті"] },
+                { q: "Чому 'холодильник'?", a: ["Тому що він холодить", "А не 'теплильник'?", "Його так назвали", "Це його особиста справа"] },
+                { q: "Скільки буде 2 + 2 * 2?", a: ["6", "8", "Риба", "Залежить від системи числення"] },
+                { q: "Як зловити покемона?", a: ["Потрібен покебол", "Це вже не модно", "Я шукаю роботу, а не покемонів", "Він у моєму холодильнику"] },
+                { q: "Що головніше: сім'я чи робота?", a: ["Дивлячись який сьогодні день", "Сім'я, яка на роботі", "Сон", "Кіт"] },
+                { q: "Що буде, якщо Земля зупиниться?", a: ["Всі впадуть", "Настане вічний день... або ніч", "Нарешті можна буде виспатися", "Я вийду на наступній"] },
+                { q: "Твій улюблений мем?", a: ["Про кота і рибу", "Про двох жінок і кота", "Про Гарольда", "Я не по мемах, я по науці"] },
+                { q: "Як стати щасливим?", a: ["Купити нову річ", "Перестати проходити цей тест", "Погладити кота", "Ніяк, ми всі помремо"] },
+                { q: "Що найстрашніше?", a: ["Понеділок", "Порожній холодильник", "Повідомлення 'Треба поговорити'", "Дзвінок з невідомого номера"] },
+                { q: "У чому сенс життя?", a: ["42", "У котиках", "Щоб жити", "У тому, щоб ставити це питання"] },
+                { q: "Хто винен?", a: ["Не я", "Шевченко", "Той, хто це придумав", "Стрілочник"] },
+                { q: "І що робити?", a: ["Жити далі", "Пити чай", "Перепройти цей тест", "Нічого"] },
+                { q: "Останнє питання: ти робот?", a: ["Можливо", "Ні", "Я - хлібчик", "Beep-boop-bop"] }
+            ];
+
+            const MEME_RESULTS_BASE = [
+                { iq: "0", text: "Ви досягли Дзену. Ваш мозок повністю вільний від думок. Абсолютний нуль." },
+                { iq: "-42", text: "Ви не просто не відповіли на запитання, ви пішли в мінус. Ви - анти-мислитель." },
+                { iq: "🍞", text: "Рівень IQ: Хлібчик. Ви теплий, м'який і вас усі люблять. А думати - це не головне." },
+                { iq: "🐟", text: "Рівень IQ: Золота рибка. О, дивіться! Новий тест! (Ви вже забули, що пройшли його)." },
+                { iq: "Як у плінтуса", text: "Ваш когнітивний рівень знаходиться десь на рівні підлоги. Але зате ви завжди 'на землі'." },
+                { iq: "Error 404", text: "Інтелект не знайдено. Спробуйте перезавантажити мозок (кнопкою 'Перепройти')." },
+                { iq: "NaN", text: "Ваш результат не є числом (Not a Number). Ви - гуманітарій." },
+                { iq: "undefined", text: "Ваш інтелект не визначений. Ви - загадка, яку ніхто не хоче розгадувати." },
+                { iq: "100 (але це не точно)", text: "Ви відповіли на всі питання. Система зараховує вам 100 балів... з 1000." },
+                { iq: "999+", text: "Ви зламали систему! Ваш мозок перегрів наш сервер. Ви або геній, або натиснули не туди." },
+                { iq: "🥔", text: "Рівень IQ: Картопелька. Ви проста, зрозуміла і відмінно підходите до оселедця." },
+                { iq: "🐱", text: "Рівень IQ: Котик. Ви милий, спите 16 годин на добу і думаєте тільки про їжу. Ідеально." },
+                { iq: "Ну, таке", text: "Ваш результат... ну, таке. Не те щоб добре, але й не те щоб погано. Загалом, 'норм'." },
+                { iq: "Ви - геній!", text: "Жарт. Насправді ні. Але ви молодець, що дійшли до кінця." },
+                { iq: "∞", text: "Ваш мозок пішов у нескінченний цикл. Будь ласка, не діліть на нуль." },
+                { iq: "1/0", text: "Ви щойно викликали колапс всесвіту. Дякуємо." },
+                { iq: "Так", text: "Ваш IQ - 'Так'. Що 'так'? Просто 'так'." },
+                { iq: "Ні", text: "Ваш IQ - 'Ні'. Це сумно, але чесно." },
+                { iq: "Можливо", text: "Ви - 'Людина-Можливо'. Ви і розумний, і ні. Одночасно." },
+                { iq: "Я/МИ", text: "Вітаємо! У вашій голові як мінімум двоє. І обидва не знають відповідей." },
+                { iq: "300%", text: "Ви настільки розумні, що ваш IQ витік за межі 100%." },
+                { iq: "null", text: "Ваш мозок повернув 'null'. Він існує, але в ньому нічого немає." },
+                { iq: "C:/", text: "Ваш IQ - це системний диск. Ніби важливий, але ніхто не знає, що там." },
+                { iq: "Помідор", text: "Ви думаєте, що ви помідор? Ні, ви просто круглий і червоний від напруги." },
+                { iq: "Огірок", text: "Ви - молодець. Як огірок. Зелений і в пухирцях." },
+                { iq: "98.7", text: "Це не IQ, це частота вашої улюбленої радіостанції. Або температура (якщо ви у Фаренгейтах)." },
+                { iq: "-1", text: "Ви були винні системі 1 бал, і вона його забрала." },
+                { iq: "Як у чайника", text: "Ви гарячий, галасливий, але всередині порожньо." },
+                { iq: "Як у лампочки", text: "Ви іноді спалахуєте ідеями, але частіше просто висите." },
+                { iq: "10/10", text: "10 балів з 10 за сміливість пройти цей тест." },
+                { iq: "Admin", text: "Ви зламали тест і отримали права адміністратора. Вітаємо." },
+                { iq: "Guest", text: "Ви пройшли цей тест як 'Гість'. Ви навіть не зареєструвалися в житті." },
+                { iq: "loading...", text: "Ваш IQ все ще завантажується. Будь ласка, зачекайте. Вічно." },
+                { iq: "BRB", text: "Ваш мозок відійшов (Be Right Back). Він скоро повернеться. Мабуть." },
+                { iq: "AFK", text: "Ви не відповідали на питання, ви були AFK. Результат не зараховано." },
+                { iq: "Gamer", text: "Ваш IQ - 80-го рівня. Ви витратили всі очки навичок на 'Ігри', а на 'Інтелект' не вистачило." },
+                { iq: "Синій", text: "Ваш IQ - 'Синій'. Це не добре і не погано. Він просто синій." },
+                { iq: "Червоний", text: "Ваш IQ - 'Червоний'. Ви в небезпеці! (або просто комуніст)." },
+                { iq: "Зелений", text: "Ваш IQ - 'Зелений'. Ви ще 'салага' в цьому світі." },
+                { iq: "Фіолетовий", text: "Ви - епічний лут. Вас важко знайти, але ви того варті." },
+                { iq: "Золотий", text: "Ви - легендарний. Але це просто колір, а не розум." },
+                { iq: "1", text: "Ви - 'Обраний'. Як Нео. Але це не точно." },
+                { iq: "2", text: "Два. Просто два. Це ваш IQ." },
+                { iq: "3", text: "Три. Ви можете порахувати до трьох. Майже." },
+                { iq: "4", text: "Чотири. Ви - стабільний. Як табуретка." },
+                { iq: "5", text: "П'ять. Відмінно! (Ні)." },
+                { iq: "Я втомився", text: "Ви втомилися, поки проходили тест. Ваш IQ теж втомився." },
+                { iq: "Я спати", text: "Ваш мозок вирішив, що сон важливіший." },
+                { iq: "Я є Грут", text: "Ваш IQ - 'Я є Грут'." },
+                { iq: "420", text: "Ваш IQ на розслабленому. Дуже." }
+            ];
+
+            const startScreen = document.getElementById('start-screen');
+            const levelScreen = document.getElementById('level-screen');
+            const quizScreen = document.getElementById('quiz-screen');
+            const resultScreen = document.getElementById('result-screen');
+            
+            const startBtn = document.getElementById('start-btn');
+            const startQuizFromLevelBtn = document.getElementById('start-quiz-from-level-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const endTestBtn = document.getElementById('end-test-btn');
+            
+            const questionCountInput = document.getElementById('question-count-input');
+            const levelButtonsContainer = document.getElementById('level-buttons');
+            const questionTitle = document.getElementById('question-title');
+            const answersList = document.getElementById('answers-list');
+            const progressBar = document.getElementById('progress-bar');
+            
+            const iqResult = document.getElementById('iq-result');
+            const resultText = document.getElementById('result-text');
+
+            let currentQuestionIndex = 0;
+            let totalQuestions = 0;
+            let selectedLevel = 1;
+            let shuffledQuestions = [];
+
+            function shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+            }
+
+            function showScreen(screenId) {
+                document.querySelectorAll('.screen').forEach(screen => {
+                    screen.classList.remove('active');
+                });
+                
+                const screenToShow = document.getElementById(screenId);
+                if (screenToShow) {
+                    screenToShow.classList.add('active');
+                }
+            }
+
+            function initializeSettings() {
+                const count = parseInt(questionCountInput.value, 10);
+                totalQuestions = Math.min(Math.max(count, 10), 30);
+                
+                const questionsCopy = [...QUESTIONS_MASTER];
+                shuffleArray(questionsCopy);
+                
+                shuffledQuestions = questionsCopy.slice(0, totalQuestions);
+                
+                questionCountInput.value = totalQuestions;
+            }
+
+            function startQuiz() {
+                initializeSettings();
+                currentQuestionIndex = 0;
+                
+                showScreen('quiz-screen');
+                
+                showQuestion();
+            }
+
+            function showQuestion() {
+                if (currentQuestionIndex >= totalQuestions) {
+                    showResult();
+                    return;
+                }
+                
+                const questionData = shuffledQuestions[currentQuestionIndex];
+                
+                const questionNumber = currentQuestionIndex + 1;
+                questionTitle.textContent = `Питання ${questionNumber}/${totalQuestions}: ${questionData.q}`;
+                
+                answersList.innerHTML = '';
+                
+                questionData.a.forEach(answerText => {
+                    const li = document.createElement('li');
+                    
+                    li.className = 'answer-item';
+                    
+                    li.textContent = answerText;
+                    
+                    li.addEventListener('click', selectAnswer);
+                    
+                    answersList.appendChild(li);
+                });
+                
+                const progressPercent = ((currentQuestionIndex) / totalQuestions) * 100;
+                progressBar.style.width = `${progressPercent}%`;
+            }
+
+            function selectAnswer() {
+                currentQuestionIndex++;
+                
+                if (currentQuestionIndex < totalQuestions) {
+                    showQuestion();
+                } else {
+                    showResult();
+                }
+            }
+
+            function getFinalResult() {
+                const baseResults = [...MEME_RESULTS_BASE];
+                
+                let minIndex = 0;
+                let maxIndex = baseResults.length - 1;
+                
+                switch (selectedLevel) {
+                    case 1:
+                        minIndex = Math.floor(baseResults.length * 0.0);
+                        maxIndex = Math.floor(baseResults.length * 0.4);
+                        break;
+                    case 2:
+                        minIndex = Math.floor(baseResults.length * 0.2);
+                        maxIndex = Math.floor(baseResults.length * 0.6);
+                        break;
+                    case 3:
+                        minIndex = Math.floor(baseResults.length * 0.4);
+                        maxIndex = Math.floor(baseResults.length * 0.8);
+                        break;
+                    case 4:
+                        minIndex = Math.floor(baseResults.length * 0.6);
+                        maxIndex = baseResults.length - 1;
+                        break;
+                }
+                
+                const finalRange = maxIndex - minIndex + 1;
+                const randomIndex = Math.floor(Math.random() * finalRange) + minIndex;
+
+                let result = baseResults[randomIndex];
+                
+                if (currentQuestionIndex < totalQuestions) {
+                    result.text = `Ви завершили тест достроково, відповівши на ${currentQuestionIndex} з ${totalQuestions} питань. Ваш результат: ${result.text}`;
+                }
+                
+                return result;
+            }
+
+            function showResult() {
+                showScreen('result-screen');
+                progressBar.style.width = '100%';
+                
+                const finalResult = getFinalResult();
+                
+                iqResult.textContent = finalResult.iq;
+                resultText.textContent = finalResult.text;
+            }
+
+            startBtn.addEventListener('click', () => {
+                showScreen('level-screen');
+            });
+            
+            startQuizFromLevelBtn.addEventListener('click', startQuiz);
+            
+            resetBtn.addEventListener('click', () => {
+                currentQuestionIndex = 0;
+                shuffledQuestions = [];
+                showScreen('start-screen');
+                progressBar.style.width = '0%';
+            });
+            
+            endTestBtn.addEventListener('click', showResult);
+            
+            levelButtonsContainer.addEventListener('click', (event) => {
+                if (event.target.classList.contains('level-btn')) {
+                    document.querySelectorAll('.level-btn').forEach(btn => btn.classList.remove('selected'));
+                    event.target.classList.add('selected');
+                    selectedLevel = parseInt(event.target.dataset.level, 10);
+                }
+            });
+            
+            questionCountInput.addEventListener('change', (event) => {
+                let value = parseInt(event.target.value, 10);
+                if (isNaN(value) || value < 10) {
+                    value = 10;
+                } else if (value > 30) {
+                    value = 30;
+                }
+                event.target.value = value;
+            });
+
+        });
+    </script>
+    
+</body>
+</html>
